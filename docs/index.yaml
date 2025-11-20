@@ -19,9 +19,9 @@ entries:
       artifacthub.io/license: MIT License
     apiVersion: v2
     appVersion: 1.1.0
-    created: "2025-06-24T16:56:48.238173-04:00"
+    created: "2025-11-20T10:49:34.341097-05:00"
     description: STUNner Kubernetes Gateway Operator
-    digest: fe4b9263fd0b61388ea3b0870263a9f6bcbc6e0b812431c93c061813d067e304
+    digest: 1ce0041f4f7f59be120d37150053bde1ff93cb40965880ea113f9c044c8f963b
     icon: https://raw.githubusercontent.com/l7mp/stunner/main/docs/img/stunner.svg
     maintainers:
     - email: info@l7mp.io
@@ -30,6 +30,6 @@ entries:
     name: stunner
     type: application
     urls:
-    - https://alan-willard-simplisafe.github.io/stunner-helm/stunner-1.1.0.tgz
+    - https://simplisafe-oss.github.io/stunner-helm/stunner-1.1.0.tgz
     version: 1.1.0
-generated: "2025-06-24T16:56:48.23381-04:00"
+generated: "2025-11-20T10:49:34.336535-05:00"
