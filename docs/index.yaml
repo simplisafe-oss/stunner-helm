@@ -10,6 +10,46 @@ entries:
           image: docker.io/l7mp/stunner-gateway-operator:1.0.0
         - name: stunner-auth-server
           image: docker.io/l7mp/stunner-auth-server:1.0.0
+        - name: stunner-gateway-operator-premium
+          image: docker.io/l7mp/stunner-gateway-operator-premium:dev
+        - name: stunnerd-premium
+          image: docker.io/l7mp/stunnerd-premium:dev
+      artifacthub.io/license: MIT License
+    apiVersion: v2
+    appVersion: 1.2.0
+    created: "2026-05-27T15:25:24.667164-04:00"
+    dependencies:
+    - alias: standardCrds
+      condition: standardCrds.enabled
+      name: gateway-api-standard-crds
+      repository: file://./charts/gateway-api-standard-crds
+      version: 1.4.1
+    - alias: experimentalCrds
+      condition: experimentalCrds.enabled
+      name: gateway-api-experimental-crds
+      repository: file://./charts/gateway-api-experimental-crds
+      version: 1.4.1
+    description: STUNner Kubernetes Gateway Operator
+    digest: b4db0f890959fd9ee2ebde98f1c03416a4668bd031511875cd4f15dc436af535
+    icon: https://raw.githubusercontent.com/l7mp/stunner/main/docs/img/stunner.svg
+    maintainers:
+    - email: info@l7mp.io
+      name: l7mp
+      url: https://l7mp.io
+    name: stunner
+    type: application
+    urls:
+    - https://simplisafe-oss.github.io/stunner-helm/stunner-1.2.0.tgz
+    version: 1.2.0
+  - annotations:
+      artifacthub.io/category: networking
+      artifacthub.io/images: |
+        - name: stunner
+          image: docker.io/l7mp/stunnerd:1.0.0
+        - name: stunner-gateway-operator
+          image: docker.io/l7mp/stunner-gateway-operator:1.0.0
+        - name: stunner-auth-server
+          image: docker.io/l7mp/stunner-auth-server:1.0.0
         - name: kube-rbac-proxy
           image: gcr.io/kubebuilder/kube-rbac-proxy:v0.16.0
         - name: stunner-gateway-operator-premium
@@ -19,7 +59,7 @@ entries:
       artifacthub.io/license: MIT License
     apiVersion: v2
     appVersion: 1.1.0
-    created: "2025-11-20T10:49:34.341097-05:00"
+    created: "2026-05-27T15:25:24.652671-04:00"
     description: STUNner Kubernetes Gateway Operator
     digest: 1ce0041f4f7f59be120d37150053bde1ff93cb40965880ea113f9c044c8f963b
     icon: https://raw.githubusercontent.com/l7mp/stunner/main/docs/img/stunner.svg
@@ -32,4 +72,4 @@ entries:
     urls:
     - https://simplisafe-oss.github.io/stunner-helm/stunner-1.1.0.tgz
     version: 1.1.0
-generated: "2025-11-20T10:49:34.336535-05:00"
+generated: "2026-05-27T15:25:24.647679-04:00"
