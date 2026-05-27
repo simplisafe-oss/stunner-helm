@@ -16,7 +16,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: stunner-helm checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
         with:
           path: stunner-helm
           ref: main
@@ -28,4 +28,4 @@ jobs:
       - name: Run chart-testing (lint)
         run: |
           cd stunner-helm
-          ct lint --chart-dirs helm --charts helm/stunner-gateway-operator
+          ct lint --chart-dirs helm --charts helm/stunner

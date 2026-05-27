@@ -10,9 +10,8 @@ on:
         required: true
         type: choice
         options:
-          - stunner # stunner-gateway-operator before 1.1.0
-          - stunner-premium #stunner-gateway-operator premium edition, shortening the name by leaving out the gateway-operator part
-          - stunner-prometheus
+          - stunner
+          - stunner-premium
 
 env:
   TAG: ${{ inputs.tag }}
@@ -28,28 +27,32 @@ jobs:
           echo "Triggered by $TYPE"
 
       - name: stunner-helm checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
         with:
           path: stunner-helm
           ref: main
           repository: l7mp/stunner-helm
 
-      - name: Edit helm chart for stunner (stunner-gateway-operator previously)
+      - name: Edit helm chart for stunner
         if: ${{ env.TYPE == 'stunner' }}
         run: |
           cd stunner-helm/helm
           if ${{ env.TAG == 'dev' }}; then
-            sed -ri 's/^(\s*)(name\s*:\s*.*\s*$)/\1name: stunner-gateway-operator-dev/' stunner-gateway-operator/Chart.yaml
-            sed -i '/stunnerGatewayOperator:/,/pullPolicy:/ s/\(pullPolicy:\s*\).*/\1Always/' stunner-gateway-operator/values.yaml
-            sed -i '/dataplane:/,/pullPolicy:/ s/\(pullPolicy:\s*\).*/\1Always/' stunner-gateway-operator/values.yaml
-            sed -i '/authService:/,/pullPolicy:/ s/\(pullPolicy:\s*\).*/\1Always/' stunner-gateway-operator/values.yaml
+            yq -i '.name = "stunner-dev"' stunner/Chart.yaml
+            yq -i '
+              .stunnerGatewayOperator.deployment.container.manager.image.pullPolicy = "Always" |
+              .stunnerGatewayOperator.dataplane.spec.image.pullPolicy = "Always" |
+              .stunnerAuthService.deployment.container.authService.image.pullPolicy = "Always"
+            ' stunner/values.yaml
           else
-            sed -ri 's/^(\s*)(version\s*:\s*.*\s*$)/\1version: ${{ env.TAG }}/' stunner-gateway-operator/Chart.yaml
+            yq -i '.version = strenv(TAG)' stunner/Chart.yaml
           fi
-          sed -i '/stunnerGatewayOperator:/,/tag:/ s/\(tag:\s*\).*/\1'"${{ env.TAG }}"'/' stunner-gateway-operator/values.yaml
-          sed -i '/dataplane:/,/tag:/ s/\(tag:\s*\).*/\1'"${{ env.TAG }}"'/' stunner-gateway-operator/values.yaml
-          sed -i '/authService:/,/tag:/ s/\(tag:\s*\).*/\1'"${{ env.TAG }}"'/' stunner-gateway-operator/values.yaml
-          sed -ri 's/^(\s*)(appVersion\s*:\s*.*\s*$)/\1appVersion: ${{ env.TAG }}/' stunner-gateway-operator/Chart.yaml
+          yq -i '
+            .stunnerGatewayOperator.deployment.container.manager.image.tag = strenv(TAG) |
+            .stunnerGatewayOperator.dataplane.spec.image.tag = strenv(TAG) |
+            .stunnerAuthService.deployment.container.authService.image.tag = strenv(TAG)
+          ' stunner/values.yaml
+          yq -i '.appVersion = strenv(TAG)' stunner/Chart.yaml
 
       # STUNner premium edition
       - name: Edit helm chart for stunner-premium
@@ -57,25 +60,30 @@ jobs:
         run: |
           cd stunner-helm/helm
           if ${{ env.TAG == 'dev' }}; then
-            sed -ri 's/^(\s*)(name\s*:\s*.*\s*$)/\1name: stunner-gateway-operator-dev/' stunner-gateway-operator/Chart.yaml
-            sed -i '/stunnerGatewayOperator:/,/pullPolicy:/ s/\(pullPolicy:\s*\).*/\1Always/' stunner-gateway-operator/values.yaml
-            sed -i '/dataplane:/,/pullPolicy:/ s/\(pullPolicy:\s*\).*/\1Always/' stunner-gateway-operator/values.yaml
-            sed -i '/authService:/,/pullPolicy:/ s/\(pullPolicy:\s*\).*/\1Always/' stunner-gateway-operator/values.yaml
+            yq -i '
+              .stunnerGatewayOperator.deployment.container.manager.image.pullPolicy = "Always" |
+              .stunnerGatewayOperator.dataplane.spec.image.pullPolicy = "Always" |
+              .stunnerAuthService.deployment.container.authService.image.pullPolicy = "Always"
+            ' stunner/values.yaml
           else
-            sed -ri 's/^(\s*)(version\s*:\s*.*\s*$)/\1version: ${{ env.TAG }}/' stunner-gateway-operator/Chart.yaml
+            yq -i '.version = strenv(TAG)' stunner/Chart.yaml
           fi
-          sed -i '/stunnerGatewayOperator:/,/tag:/ s/\(tag:\s*\).*/\1'"${{ env.TAG }}"'/' stunner-gateway-operator/values.yaml
-          sed -i '/dataplane:/,/tag:/ s/\(tag:\s*\).*/\1'"${{ env.TAG }}"'/' stunner-gateway-operator/values.yaml
-          sed -i '/authService:/,/tag:/ s/\(tag:\s*\).*/\1'"${{ env.TAG }}"'/' stunner-gateway-operator/values.yaml
-          sed -ri 's/^(\s*)(appVersion\s*:\s*.*\s*$)/\1appVersion: ${{ env.TAG }}/' stunner-gateway-operator/Chart.yaml
-          sed -i '/container:/,/name:/ s/\(name:\s*\)docker\.io\/l7mp\/stunner-gateway-operator/\1docker.io\/l7mp\/stunner-gateway-operator-premium/' stunner-gateway-operator/values.yaml
-          sed -i '/dataplane:/,/name:/ s/\(name:\s*\)docker\.io\/l7mp\/stunnerd/\1docker.io\/l7mp\/stunnerd-premium/' stunner-gateway-operator/values.yaml
-          sed -ri 's/^(\s*)(name\s*:\s*.*\s*$)/\1name: stunner-premium/' stunner-gateway-operator/Chart.yaml
+          yq -i '
+            .stunnerGatewayOperator.deployment.container.manager.image.tag = strenv(TAG) |
+            .stunnerGatewayOperator.dataplane.spec.image.tag = strenv(TAG) |
+            .stunnerAuthService.deployment.container.authService.image.tag = strenv(TAG) |
+            .stunnerGatewayOperator.deployment.container.manager.image.name = "docker.io/l7mp/stunner-gateway-operator-premium" |
+            .stunnerGatewayOperator.dataplane.spec.image.name = "docker.io/l7mp/stunnerd-premium"
+            ' stunner/values.yaml
+          yq -i '
+            .name = "stunner-premium" |
+            .appVersion = strenv(TAG)
+          ' stunner/Chart.yaml
 
       - name: Set up Helm
-        uses: azure/setup-helm@v4
+        uses: azure/setup-helm@v5
         with:
-          version: v3.16.4
+          version: v3.20.2
 
       - name: Set up chart-testing
         uses: helm/chart-testing-action@v2
@@ -83,7 +91,7 @@ jobs:
       - name: Run chart-testing (lint)
         run: |
           cd stunner-helm
-          ct lint --all --chart-dirs helm --excluded-charts stunner-kurento-one2one-call
+          ct lint --all --chart-dirs helm
 
       - name: Create kind cluster
         uses: helm/kind-action@v1
@@ -91,19 +99,19 @@ jobs:
       - name: Run chart-testing (install)
         run: |
           cd stunner-helm
-          if ${{ env.TYPE == 'stunner-prometheus' }}; then
-            ct install --chart-dirs helm --charts helm/stunner-prometheus
+          if ${{ env.TYPE == 'stunner' && env.TAG == 'dev' }}; then
+            ct install --chart-dirs helm --charts helm/stunner
           else
-            ct install --chart-dirs helm --charts helm/stunner-gateway-operator
+            ct install --chart-dirs helm --charts helm/stunner
           fi
 
       - name: Build helm chart for ${{ env.TYPE }}
         run: |
           cd stunner-helm/helm
-          if ${{ env.TYPE == 'stunner-prometheus' }}; then
-            helm package stunner-prometheus
+          if ${{ env.TYPE == 'stunner' && env.TAG == 'dev' }}; then
+            helm package stunner
           else
-            helm package stunner-gateway-operator
+            helm package stunner
           fi
 
       - name: Set git config
@@ -112,7 +120,7 @@ jobs:
           git config --global user.name "BotL7mp"
 
       - name: Checkout build branch
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
         with:
           token: ${{ secrets.WEB_PAT_TOKEN }}
           path: build
@@ -122,7 +130,12 @@ jobs:
       - name: Update build branch
         run: |
           if ${{ env.TAG == 'dev' }}; then
-            rm -rf build/${{ env.TYPE }}-dev*.tgz
+            if ${{ env.TYPE == 'stunner' }}; then
+              # Remove previous moving dev artifacts before re-indexing the repo.
+              rm -rf build/stunner-dev*.tgz
+            else
+              rm -rf build/${{ env.TYPE }}-dev*.tgz
+            fi
           fi
           cp stunner-helm/helm/*.tgz build/
           helm repo index build --url https://l7mp.io/stunner
